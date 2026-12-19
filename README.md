@@ -12,6 +12,13 @@ Options → Mod Settings → Hide Dry Time
 - Vanilla: the game's own time for each item
 - 6, 12, 24 (default), 48, 72 or 168 in-game hours
 - Custom: 1-168 in-game hours
+- Percent of vanilla: 5-200% of each item's own time, so a bear hide still takes longer than a rabbit pelt
+
+**Drying conditions**
+- Dry in the backpack (off by default)
+- Dry outdoors: items on the ground dry outside too (off by default)
+- Drying speed near a fire: x1-x5 for items within 5 meters of a burning fire or stove while you are in the same location (x1 by default, no bonus)
+- Show time left in the item texts (on by default)
 
 **Per-type overrides**: switch an item to Yes and set 1-336 in-game hours. The global time is then ignored for that item.
 
@@ -26,14 +33,14 @@ Options → Mod Settings → Hide Dry Time
 | Birch sapling | 96 h (4 days) |
 | Rabbit pelt | 72 h (3 days) |
 
-Changes apply as soon as you confirm them, also to items that are already drying: the hours they have already dried still count. As in the base game, items only dry on the ground indoors.
+Changes apply as soon as you confirm them, also to items that are already drying: the hours they have already dried still count. A shorter time can finish a half-dry item at once. Items in closed containers do not dry, as in the base game.
 
 The menu follows the game's language; all languages of the game are supported.
 
 ## Requirements
 - The Long Dark (checked on 2.61)
 - [MelonLoader](https://melonwiki.xyz/) 0.7+
-- [ModSettings](https://github.com/DigitalzombieTLD/ModSettings) 2.2+
+- Optional: [ModSettings](https://github.com/DigitalzombieTLD/ModSettings) 2.2+ for the in-game menu. Without it, edit `Mods/HideDryTimeMod.json` (made on the first start) and restart the game.
 
 ## Install
 Extract the zip into the game folder, so that `HideDryTimeMod.dll` ends up in `Mods`.

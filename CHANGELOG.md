@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.4.0 - 2026-12-19
+- New preset "Percent of vanilla" (5-200%): everything dries faster or slower, but a bear hide still takes longer than a rabbit pelt.
+- New option: dry in the backpack. Off by default.
+- New option: items on the ground also dry outdoors. Off by default.
+- New option: items within 5 meters of a burning fire or stove dry up to 5 times faster while you are in the same location. Off by default.
+- The item texts now show the time left, e.g. "(36% Cured, 8 h left)". The game always named the full drying time, even for a half-dry hide. Can be turned off.
+- Fixed: the mod did not load without ModSettings. Now ModSettings is optional: without it there is no menu, and the settings are read from Mods/HideDryTimeMod.json.
+
 ## 1.3.0 - 2026-12-19
 - New settings now apply right away to hides, gut and saplings that are already in the game: in the backpack, in containers and on the ground. Before, you had to reload the save.
 - The Vanilla preset brings back the original drying time without a reload.

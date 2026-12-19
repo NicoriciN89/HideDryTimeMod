@@ -100,6 +100,8 @@ namespace HideDryTimeMod
     [HarmonyPatch]
     internal static class Patch_DescriptionText
     {
+        static bool Prepare() => AccessTools.TypeByName("ModSettings.DescriptionHolder") != null;
+
         static MethodBase TargetMethod() =>
             AccessTools.PropertyGetter(AccessTools.TypeByName("ModSettings.DescriptionHolder"), "Text");
 

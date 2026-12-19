@@ -11,50 +11,63 @@ Applies to all items that don't have a per-type override turned on.
 [*][b]Vanilla[/b]: keeps the original game drying time for each item
 [*][b]Fixed presets[/b]: 6 h, 12 h, 24 h (default), 48 h, 72 h, 168 h
 [*][b]Custom[/b]: any value from 1 to 168 in-game hours via slider
+[*][b]Percent of vanilla[/b]: 5% to 200% of each item's own time, so a bear hide still takes longer than a rabbit pelt
+[/list]
+
+[size=4]Drying Conditions[/size]
+
+[list]
+[*][b]Dry in the backpack[/b]: items you carry dry too (off by default)
+[*][b]Dry outdoors[/b]: items on the ground also dry outside (off by default)
+[*][b]Drying speed near a fire[/b]: up to 5 times faster within 5 meters of a burning fire or stove, while you are in the same location (off by default)
+[*][b]Show time left[/b]: item texts say how many hours are left, for example "(36% Cured, 8 h left)" (on by default)
 [/list]
 
 [size=4]Per-Type Overrides[/size]
 
-Turn on the switch for an item and set its own time, from 1 to 336 in-game hours. Vanilla times for reference:
+Each dryable item has its own [b]toggle + slider[/b]:
 
 [list]
-[*]Bear hide: 288 h
-[*]Moose hide: 240 h
-[*]Wolf pelt: 168 h
-[*]Maple sapling: 144 h
-[*]Deer hide: 120 h
-[*]Gut: 120 h
-[*]Birch sapling: 96 h
-[*]Rabbit pelt: 72 h
+[*]Toggle [b]OFF[/b]: the global preset is used for that item
+[*]Toggle [b]ON[/b]: set your own time with the slider (1 to 336 h)
 [/list]
 
-[size=4]How It Works[/size]
+Default values match [b]actual vanilla game drying times[/b]:
+
+[list]
+[*]Bear Hide: [b]288 h[/b] (12 days)
+[*]Moose Hide: [b]240 h[/b] (10 days)
+[*]Wolf Pelt: [b]168 h[/b] (7 days)
+[*]Maple Sapling: [b]144 h[/b] (6 days)
+[*]Deer Hide: [b]120 h[/b] (5 days)
+[*]Gut: [b]120 h[/b] (5 days)
+[*]Birch Sapling: [b]96 h[/b] (4 days)
+[*]Rabbit Pelt: [b]72 h[/b] (3 days)
+[/list]
+
+[size=4]Good to Know[/size]
 
 [list]
 [*]Changes apply as soon as you confirm them, also to items that are already drying. No reload needed.
-[*]The hours an item has already dried still count.
-[*]As in the base game, items only dry on the ground indoors.
+[*]The hours an item has already dried still count, so a shorter time can finish a half-dry item at once.
+[*]Items left in a location go on drying while you are away. Items in closed containers do not dry, as in the base game.
 [/list]
-
-[size=4]Configuration[/size]
-
-Options → Mod Settings → Hide Dry Time
 
 [size=4]Requirements[/size]
 
 [list]
 [*]The Long Dark (checked on 2.61)
 [*][url=https://melonwiki.xyz/]MelonLoader[/url] 0.7+
-[*][url=https://github.com/DigitalzombieTLD/ModSettings]ModSettings[/url] 2.2+
+[*]Optional: [url=https://github.com/DigitalzombieTLD/ModSettings]ModSettings[/url] 2.2+ for the in-game menu (Options → Mod Settings → Hide Dry Time). It is no longer on Nexus, get it from GitHub. Without it, edit Mods/HideDryTimeMod.json and restart the game.
 [/list]
 
 [size=4]Installation[/size]
 
 [list=1]
-[*]Install MelonLoader and ModSettings.
+[*]Install MelonLoader, and ModSettings if you want the in-game menu.
 [*]Extract the zip into your game folder, so that HideDryTimeMod.dll ends up in Mods/.
 [/list]
 
-[size=4]Languages[/size]
+[size=4]Localization[/size]
 
-The mod menu follows your game's language setting. All languages of the game are supported: English, Russian, Ukrainian, German, French, Spanish, Portuguese, Italian, Polish, Dutch, Swedish, Norwegian, Finnish, Turkish, Japanese, Korean, Chinese (Simplified & Traditional).
+The menu follows your game's language setting. All languages of the game are supported: English, Russian, Ukrainian, German, French, Spanish, Portuguese, Italian, Polish, Dutch, Swedish, Norwegian, Finnish, Turkish, Japanese, Korean, Simplified Chinese, Traditional Chinese.

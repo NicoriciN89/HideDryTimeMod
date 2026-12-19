@@ -3,67 +3,21 @@ using System.Reflection;
 
 namespace HideDryTimeMod
 {
-    internal enum DryTimePreset
+    // Everything that needs ModSettings is in this file. Core only touches it when ModSettings is installed.
+    internal static class ModMenu
     {
-        Vanilla = 0,
-        Hours6 = 1,
-        Hours12 = 2,
-        Hours24 = 3,
-        Hours48 = 4,
-        Hours72 = 5,
-        Hours168 = 6,
-        Custom = 7,
-    }
+        internal static HideDryTimeSettings Instance;
 
-    internal static class Settings
-    {
-        internal static HideDryTimeSettings instance;
-
-        internal static void OnLoad()
+        internal static void Register()
         {
-            instance = new HideDryTimeSettings();
-            instance.AddToModSettings("Hide Dry Time", MenuType.Both);
-            instance.UpdateFields();
-        }
-
-        internal static string Describe()
-        {
-            if (instance == null)
-                return "?";
-            string global = instance.dryPreset == (int)DryTimePreset.Vanilla
-                ? "vanilla"
-                : $"{instance.dryTimeHours:0} in-game hours";
-            return $"{global} (global), {instance.OverrideCount()} per-type override(s)";
-        }
-
-        /// <summary>Drying time in in-game hours for an item, or 0 to keep the game's own time.</summary>
-        internal static float GetHours(string prefabName)
-        {
-            if (instance == null)
-                return 0f;
-
-            float hours = prefabName switch
-            {
-                "GEAR_BearHide"     => instance.bearHideOverride     ? instance.bearHideHours     : 0f,
-                "GEAR_WolfPelt"     => instance.wolfPeltOverride     ? instance.wolfPeltHours     : 0f,
-                "GEAR_RabbitPelt"   => instance.rabbitPeltOverride   ? instance.rabbitPeltHours   : 0f,
-                "GEAR_MooseHide"    => instance.mooseHideOverride    ? instance.mooseHideHours    : 0f,
-                "GEAR_LeatherHide"  => instance.leatherHideOverride  ? instance.leatherHideHours  : 0f,
-                "GEAR_Gut"          => instance.gutOverride          ? instance.gutHours          : 0f,
-                "GEAR_BirchSapling" => instance.birchSaplingOverride ? instance.birchSaplingHours : 0f,
-                "GEAR_MapleSapling" => instance.mapleSaplingOverride ? instance.mapleSaplingHours : 0f,
-                _ => 0f,
-            };
-            if (hours > 0f)
-                return hours < 1f ? 1f : hours;
-
-            if (instance.dryPreset == (int)DryTimePreset.Vanilla)
-                return 0f;
-            return instance.dryTimeHours < 1f ? 1f : instance.dryTimeHours;
+            Instance = new HideDryTimeSettings();
+            Instance.AddToModSettings("Hide Dry Time", MenuType.Both);
+            Instance.UpdateFields();
+            Instance.Publish();
         }
     }
 
-    // Field names are the keys of the player's HideDryTimeMod.json: renaming one resets that setting.
+    // Same fields as Config, see Publish().
     internal class HideDryTimeSettings : JsonModSettings
     {
         [Section("HD.SECTION", Localize = true)]
@@ -71,15 +25,39 @@ namespace HideDryTimeMod
         [Name("HD.PRESET", Localize = true)]
         [Description("HD.DESC_PRESET", Localize = true)]
         [Choice(new[] {
-            "HD.PRESET_VANILLA", "HD.PRESET_6H", "HD.PRESET_12H", "HD.PRESET_24H",
-            "HD.PRESET_48H", "HD.PRESET_72H", "HD.PRESET_168H", "HD.PRESET_CUSTOM"
+            "HD.PRESET_VANILLA", "HD.PRESET_6H", "HD.PRESET_12H", "HD.PRESET_24H", "HD.PRESET_48H",
+            "HD.PRESET_72H", "HD.PRESET_168H", "HD.PRESET_CUSTOM", "HD.PRESET_PERCENT"
         }, Localize = true)]
-        public int dryPreset = (int)DryTimePreset.Hours24;
+        public int dryPreset = Config.Defaults.dryPreset;
 
         [Name("HD.DRY_HOURS", Localize = true)]
         [Description("HD.DESC_DRY_HOURS", Localize = true)]
         [Slider(1f, 168f, 168, NumberFormat = "{0:0} h")]
-        public float dryTimeHours = 24f;
+        public float dryTimeHours = Config.Defaults.dryTimeHours;
+
+        [Name("HD.PERCENT", Localize = true)]
+        [Description("HD.DESC_PERCENT", Localize = true)]
+        [Slider(5f, 200f, 40, NumberFormat = "{0:0}%")]
+        public float dryPercent = Config.Defaults.dryPercent;
+
+        [Section("HD.SECTION_EXTRA", Localize = true)]
+
+        [Name("HD.BACKPACK", Localize = true)]
+        [Description("HD.DESC_BACKPACK", Localize = true)]
+        public bool dryInBackpack = Config.Defaults.dryInBackpack;
+
+        [Name("HD.OUTDOORS", Localize = true)]
+        [Description("HD.DESC_OUTDOORS", Localize = true)]
+        public bool dryOutdoors = Config.Defaults.dryOutdoors;
+
+        [Name("HD.FIRE", Localize = true)]
+        [Description("HD.DESC_FIRE", Localize = true)]
+        [Slider(1f, 5f, 9, NumberFormat = "x{0:0.0}")]
+        public float fireSpeed = Config.Defaults.fireSpeed;
+
+        [Name("HD.SHOW_LEFT", Localize = true)]
+        [Description("HD.DESC_SHOW_LEFT", Localize = true)]
+        public bool showTimeLeft = Config.Defaults.showTimeLeft;
 
         [Section("HD.SECTION_PERTYPE", Localize = true)]
 
@@ -90,7 +68,7 @@ namespace HideDryTimeMod
         [Name("HD.ITEM_HOURS", Localize = true)]
         [Description("HD.DESC_ITEM_HOURS", Localize = true)]
         [Slider(1f, 336f, 336, NumberFormat = "{0:0} h")]
-        public float bearHideHours = 288f;
+        public float bearHideHours = Config.Defaults.bearHideHours;
 
         [Name("HD.WOLF_PELT", Localize = true)]
         [Description("HD.DESC_TOGGLE", Localize = true)]
@@ -99,7 +77,7 @@ namespace HideDryTimeMod
         [Name("HD.ITEM_HOURS", Localize = true)]
         [Description("HD.DESC_ITEM_HOURS", Localize = true)]
         [Slider(1f, 336f, 336, NumberFormat = "{0:0} h")]
-        public float wolfPeltHours = 168f;
+        public float wolfPeltHours = Config.Defaults.wolfPeltHours;
 
         [Name("HD.RABBIT_PELT", Localize = true)]
         [Description("HD.DESC_TOGGLE", Localize = true)]
@@ -108,7 +86,7 @@ namespace HideDryTimeMod
         [Name("HD.ITEM_HOURS", Localize = true)]
         [Description("HD.DESC_ITEM_HOURS", Localize = true)]
         [Slider(1f, 336f, 336, NumberFormat = "{0:0} h")]
-        public float rabbitPeltHours = 72f;
+        public float rabbitPeltHours = Config.Defaults.rabbitPeltHours;
 
         [Name("HD.MOOSE_HIDE", Localize = true)]
         [Description("HD.DESC_TOGGLE", Localize = true)]
@@ -117,7 +95,7 @@ namespace HideDryTimeMod
         [Name("HD.ITEM_HOURS", Localize = true)]
         [Description("HD.DESC_ITEM_HOURS", Localize = true)]
         [Slider(1f, 336f, 336, NumberFormat = "{0:0} h")]
-        public float mooseHideHours = 240f;
+        public float mooseHideHours = Config.Defaults.mooseHideHours;
 
         [Name("HD.LEATHER_HIDE", Localize = true)]
         [Description("HD.DESC_TOGGLE", Localize = true)]
@@ -126,7 +104,7 @@ namespace HideDryTimeMod
         [Name("HD.ITEM_HOURS", Localize = true)]
         [Description("HD.DESC_ITEM_HOURS", Localize = true)]
         [Slider(1f, 336f, 336, NumberFormat = "{0:0} h")]
-        public float leatherHideHours = 120f;
+        public float leatherHideHours = Config.Defaults.leatherHideHours;
 
         [Name("HD.GUT", Localize = true)]
         [Description("HD.DESC_TOGGLE", Localize = true)]
@@ -135,7 +113,7 @@ namespace HideDryTimeMod
         [Name("HD.ITEM_HOURS", Localize = true)]
         [Description("HD.DESC_ITEM_HOURS", Localize = true)]
         [Slider(1f, 336f, 336, NumberFormat = "{0:0} h")]
-        public float gutHours = 120f;
+        public float gutHours = Config.Defaults.gutHours;
 
         [Name("HD.BIRCH_SAPLING", Localize = true)]
         [Description("HD.DESC_TOGGLE", Localize = true)]
@@ -144,7 +122,7 @@ namespace HideDryTimeMod
         [Name("HD.ITEM_HOURS", Localize = true)]
         [Description("HD.DESC_ITEM_HOURS", Localize = true)]
         [Slider(1f, 336f, 336, NumberFormat = "{0:0} h")]
-        public float birchSaplingHours = 96f;
+        public float birchSaplingHours = Config.Defaults.birchSaplingHours;
 
         [Name("HD.MAPLE_SAPLING", Localize = true)]
         [Description("HD.DESC_TOGGLE", Localize = true)]
@@ -153,7 +131,7 @@ namespace HideDryTimeMod
         [Name("HD.ITEM_HOURS", Localize = true)]
         [Description("HD.DESC_ITEM_HOURS", Localize = true)]
         [Slider(1f, 336f, 336, NumberFormat = "{0:0} h")]
-        public float mapleSaplingHours = 144f;
+        public float mapleSaplingHours = Config.Defaults.mapleSaplingHours;
 
         private int _shown = -1;
 
@@ -161,14 +139,20 @@ namespace HideDryTimeMod
         // report when it resets unconfirmed values as the menu is closed.
         internal void UpdateFields()
         {
-            int state = (dryPreset == (int)DryTimePreset.Custom ? 1 : 0)
-                | (bearHideOverride ? 2 : 0) | (wolfPeltOverride ? 4 : 0) | (rabbitPeltOverride ? 8 : 0)
-                | (mooseHideOverride ? 16 : 0) | (leatherHideOverride ? 32 : 0) | (gutOverride ? 64 : 0)
-                | (birchSaplingOverride ? 128 : 0) | (mapleSaplingOverride ? 256 : 0);
+            int state = dryPreset
+                | (bearHideOverride ? 16 : 0)
+                | (wolfPeltOverride ? 32 : 0)
+                | (rabbitPeltOverride ? 64 : 0)
+                | (mooseHideOverride ? 128 : 0)
+                | (leatherHideOverride ? 256 : 0)
+                | (gutOverride ? 512 : 0)
+                | (birchSaplingOverride ? 1024 : 0)
+                | (mapleSaplingOverride ? 2048 : 0);
             if (state == _shown)
                 return;
             _shown = state;
             SetFieldVisible(nameof(dryTimeHours), dryPreset == (int)DryTimePreset.Custom);
+            SetFieldVisible(nameof(dryPercent), dryPreset == (int)DryTimePreset.Percent);
             SetFieldVisible(nameof(bearHideHours), bearHideOverride);
             SetFieldVisible(nameof(wolfPeltHours), wolfPeltOverride);
             SetFieldVisible(nameof(rabbitPeltHours), rabbitPeltOverride);
@@ -177,15 +161,6 @@ namespace HideDryTimeMod
             SetFieldVisible(nameof(gutHours), gutOverride);
             SetFieldVisible(nameof(birchSaplingHours), birchSaplingOverride);
             SetFieldVisible(nameof(mapleSaplingHours), mapleSaplingOverride);
-        }
-
-        internal int OverrideCount()
-        {
-            int n = 0;
-            foreach (bool on in new[] { bearHideOverride, wolfPeltOverride, rabbitPeltOverride, mooseHideOverride,
-                                        leatherHideOverride, gutOverride, birchSaplingOverride, mapleSaplingOverride })
-                if (on) n++;
-            return n;
         }
 
         protected override void OnChange(FieldInfo field, object oldValue, object newValue)
@@ -207,8 +182,18 @@ namespace HideDryTimeMod
         protected override void OnConfirm()
         {
             base.OnConfirm();
+            Publish();
             int items = Patches.DryTimeApplier.ApplyToAll();
-            Core.Log?.Msg($"Settings saved: {Settings.Describe()}. Updated {items} item(s) in the current game.");
+            Core.Log.Msg($"Settings saved: {Config.Current.Describe()}. Updated {items} item(s) in the current game.");
+        }
+
+        /// <summary>Puts the confirmed values into effect.</summary>
+        internal void Publish()
+        {
+            var config = new Config();
+            foreach (FieldInfo field in typeof(Config).GetFields(BindingFlags.Public | BindingFlags.Instance))
+                field.SetValue(config, GetType().GetField(field.Name).GetValue(this));
+            Config.Current = config;
         }
     }
 }

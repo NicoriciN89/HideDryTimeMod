@@ -23,7 +23,7 @@ namespace HideDryTimeMod.Patches
 
     internal static class DryTimeApplier
     {
-        private const float HoursPerGameDay = 24f;
+        internal const float HoursPerGameDay = 24f;
 
         // The game's own drying time per prefab, remembered before the first change so that
         // "Vanilla" can bring it back without a reload.
@@ -38,8 +38,7 @@ namespace HideDryTimeMod.Patches
             if (!VanillaDays.TryGetValue(name, out float days))
                 VanillaDays[name] = days = item.m_TimeToEvolveGameDays;
 
-            float hours = Settings.GetHours(name);
-            item.m_TimeToEvolveGameDays = hours > 0f ? hours / HoursPerGameDay : days;
+            item.m_TimeToEvolveGameDays = Config.Current.GetHours(name, days * HoursPerGameDay) / HoursPerGameDay;
         }
 
         /// <summary>Applies the current settings to items that are already loaded, including those

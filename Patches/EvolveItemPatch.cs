@@ -1,6 +1,7 @@
 using HarmonyLib;
 using Il2Cpp;
-using MelonLoader;
+using System.Collections.Generic;
+using UnityEngine;
 
 namespace HideDryTimeMod.Patches
 {
@@ -11,37 +12,57 @@ namespace HideDryTimeMod.Patches
     [HarmonyPatch(typeof(EvolveItem), nameof(EvolveItem.Awake))]
     internal static class EvolveItem_Awake_Patch
     {
-        [HarmonyPostfix]
-        private static void Postfix(EvolveItem __instance)
-        {
-            DryTimeApplier.Apply(__instance);
-        }
+        private static void Postfix(EvolveItem __instance) => DryTimeApplier.Apply(__instance);
     }
 
     [HarmonyPatch(typeof(EvolveItem), nameof(EvolveItem.Deserialize))]
     internal static class EvolveItem_Deserialize_Patch
     {
-        [HarmonyPostfix]
-        private static void Postfix(EvolveItem __instance)
-        {
-            DryTimeApplier.Apply(__instance);
-        }
+        private static void Postfix(EvolveItem __instance) => DryTimeApplier.Apply(__instance);
     }
 
     internal static class DryTimeApplier
     {
         private const float HoursPerGameDay = 24f;
 
-        internal static void Apply(EvolveItem evolveItem)
+        // The game's own drying time per prefab, remembered before the first change so that
+        // "Vanilla" can bring it back without a reload.
+        private static readonly Dictionary<string, float> VanillaDays = new();
+
+        internal static void Apply(EvolveItem item)
         {
-            if (evolveItem == null)
+            if (item == null)
                 return;
 
-            if (Settings.UseVanilla())
-                return;
+            string name = PrefabName(item);
+            if (!VanillaDays.TryGetValue(name, out float days))
+                VanillaDays[name] = days = item.m_TimeToEvolveGameDays;
 
-            float hours = Settings.GetDryTimeHours();
-            evolveItem.m_TimeToEvolveGameDays = hours / HoursPerGameDay;
+            float hours = Settings.GetHours(name);
+            item.m_TimeToEvolveGameDays = hours > 0f ? hours / HoursPerGameDay : days;
+        }
+
+        /// <summary>Applies the current settings to items that are already loaded, including those
+        /// in the backpack and in containers (inactive objects).</summary>
+        internal static int ApplyToAll()
+        {
+            int count = 0;
+            foreach (EvolveItem item in Resources.FindObjectsOfTypeAll<EvolveItem>())
+            {
+                // Skip prefabs: they are not in a scene and must keep the vanilla time.
+                if (item == null || !item.gameObject.scene.IsValid())
+                    continue;
+                Apply(item);
+                count++;
+            }
+            return count;
+        }
+
+        private static string PrefabName(EvolveItem item)
+        {
+            string name = item.gameObject.name;
+            int clone = name.IndexOf('(');
+            return clone < 0 ? name : name.Substring(0, clone).TrimEnd();
         }
     }
 }

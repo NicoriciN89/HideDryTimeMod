@@ -1,0 +1,60 @@
+[center][size=5][b]Control drying time for every hide, pelt, gut, and sapling.[/b][/size]
+Set one time for everything, or fine-tune each item individually.[/center]
+
+[line]
+
+[size=4]Global Preset[/size]
+
+Applies to all items that don't have a per-type override turned on.
+
+[list]
+[*][b]Vanilla[/b]: keeps the original game drying time for each item
+[*][b]Fixed presets[/b]: 6 h, 12 h, 24 h (default), 48 h, 72 h, 168 h
+[*][b]Custom[/b]: any value from 1 to 168 in-game hours via slider
+[/list]
+
+[size=4]Per-Type Overrides[/size]
+
+Turn on the switch for an item and set its own time, from 1 to 336 in-game hours. Vanilla times for reference:
+
+[list]
+[*]Bear hide: 288 h
+[*]Moose hide: 240 h
+[*]Wolf pelt: 168 h
+[*]Maple sapling: 144 h
+[*]Deer hide: 120 h
+[*]Gut: 120 h
+[*]Birch sapling: 96 h
+[*]Rabbit pelt: 72 h
+[/list]
+
+[size=4]How It Works[/size]
+
+[list]
+[*]Changes apply as soon as you confirm them, also to items that are already drying. No reload needed.
+[*]The hours an item has already dried still count.
+[*]As in the base game, items only dry on the ground indoors.
+[/list]
+
+[size=4]Configuration[/size]
+
+Options → Mod Settings → Hide Dry Time
+
+[size=4]Requirements[/size]
+
+[list]
+[*]The Long Dark (checked on 2.61)
+[*][url=https://melonwiki.xyz/]MelonLoader[/url] 0.7+
+[*][url=https://github.com/DigitalzombieTLD/ModSettings]ModSettings[/url] 2.2+
+[/list]
+
+[size=4]Installation[/size]
+
+[list=1]
+[*]Install MelonLoader and ModSettings.
+[*]Extract the zip into your game folder, so that HideDryTimeMod.dll ends up in Mods/.
+[/list]
+
+[size=4]Languages[/size]
+
+The mod menu follows your game's language setting. All languages of the game are supported: English, Russian, Ukrainian, German, French, Spanish, Portuguese, Italian, Polish, Dutch, Swedish, Norwegian, Finnish, Turkish, Japanese, Korean, Chinese (Simplified & Traditional).

@@ -10,14 +10,24 @@ using System.Text.Json;
 
 namespace HideDryTimeMod
 {
+    // Loads HD.* texts from the embedded localization.json.
+    // UserData/HideDryTimeMod/localization.json, if present, is used instead.
     internal static class LocalizationManager
     {
         private static Dictionary<string, Dictionary<string, string>> _data;
 
-        private static Dictionary<string, Dictionary<string, string>> Data =>
-            _data ?? (_data = Load());
+        private static Dictionary<string, Dictionary<string, string>> Data => _data ??= Load();
 
         private const string EmbeddedResource = "HideDryTimeMod.localization.json";
+
+        private static readonly Dictionary<string, string> LanguageAliases = new(StringComparer.OrdinalIgnoreCase)
+        {
+            ["Portuguese"] = "Brazilian",
+            ["Simplified Chinese"] = "ChineseSimplified",
+            ["Traditional Chinese"] = "ChineseTraditional",
+        };
+
+        internal static void Reload() => _data = null;
 
         private static Dictionary<string, Dictionary<string, string>> Load()
         {
@@ -36,17 +46,9 @@ namespace HideDryTimeMod
                 }
             }
 
-            var asm = Assembly.GetExecutingAssembly();
-            var stream = asm.GetManifestResourceStream(EmbeddedResource);
-            if (stream != null)
-            {
-                using var reader = new StreamReader(stream, Encoding.UTF8);
-                var fromEmbedded = TryLoadJson(reader.ReadToEnd());
-                if (fromEmbedded != null)
-                    return fromEmbedded;
-            }
-
-            return Fallback;
+            using var reader = new StreamReader(
+                Assembly.GetExecutingAssembly().GetManifestResourceStream(EmbeddedResource), Encoding.UTF8);
+            return TryLoadJson(reader.ReadToEnd()) ?? new();
         }
 
         private static Dictionary<string, Dictionary<string, string>> TryLoadJson(string json)
@@ -62,6 +64,13 @@ namespace HideDryTimeMod
         internal static string Get(string key)
         {
             string lang = Localization.Language ?? "English";
+            // The game names some languages with a region: "French (France)", "Portuguese (Brazil)".
+            int region = lang.IndexOf(" (", StringComparison.Ordinal);
+            if (region > 0)
+                lang = lang.Substring(0, region);
+            if (LanguageAliases.TryGetValue(lang, out string alias))
+                lang = alias;
+
             var data = Data;
             if (data.TryGetValue(lang, out var dict) && dict.TryGetValue(key, out string val))
                 return val;
@@ -69,26 +78,6 @@ namespace HideDryTimeMod
                 return enVal;
             return key;
         }
-
-        private static readonly Dictionary<string, Dictionary<string, string>> Fallback = new()
-        {
-            ["English"] = new()
-            {
-                ["HD.SECTION"] = "Animal hide drying",
-                ["HD.PRESET"] = "Drying time preset",
-                ["HD.DESC_PRESET"] = "Quick presets or Custom to use the slider below.",
-                ["HD.PRESET_VANILLA"] = "Vanilla (per hide type)",
-                ["HD.PRESET_6H"] = "6 hours",
-                ["HD.PRESET_12H"] = "12 hours",
-                ["HD.PRESET_24H"] = "24 hours (1 day)",
-                ["HD.PRESET_48H"] = "48 hours (2 days)",
-                ["HD.PRESET_72H"] = "72 hours (3 days)",
-                ["HD.PRESET_168H"] = "168 hours (7 days)",
-                ["HD.PRESET_CUSTOM"] = "Custom (slider)",
-                ["HD.DRY_HOURS"] = "Custom drying time (in-game hours)",
-                ["HD.DESC_DRY_HOURS"] = "Only used when preset is Custom. Range: 1–168.",
-            }
-        };
     }
 
     [HarmonyPatch(typeof(Localization), nameof(Localization.Get))]
@@ -96,22 +85,27 @@ namespace HideDryTimeMod
     {
         static void Postfix(string __0, ref string __result)
         {
-            if (__0 == null || !__0.StartsWith("HD."))
+            if (__0 == null || !__0.StartsWith("HD.", StringComparison.Ordinal))
                 return;
             __result = LocalizationManager.Get(__0);
         }
     }
 
+    [HarmonyPatch(typeof(Localization), nameof(Localization.LoadAndSelectLanguage))]
+    internal static class Patch_LocalizationLoadAndSelect
+    {
+        static void Prefix() => LocalizationManager.Reload();
+    }
+
     [HarmonyPatch]
     internal static class Patch_DescriptionText
     {
-        static System.Reflection.MethodBase TargetMethod() =>
-            AccessTools.PropertyGetter(
-                AccessTools.TypeByName("ModSettings.DescriptionHolder"), "Text");
+        static MethodBase TargetMethod() =>
+            AccessTools.PropertyGetter(AccessTools.TypeByName("ModSettings.DescriptionHolder"), "Text");
 
         static void Postfix(ref string __result)
         {
-            if (__result == null || !__result.StartsWith("HD."))
+            if (__result == null || !__result.StartsWith("HD.", StringComparison.Ordinal))
                 return;
             __result = LocalizationManager.Get(__result);
         }

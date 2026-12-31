@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.4.1 - 2026-12-31
+- Fixed: a stack of saplings, gut, hides or pelts turned into a single dry item when it finished drying, and the rest was lost. Now every item in the stack dries. This was easiest to hit with "Dry in the backpack".
+
 ## 1.4.0 - 2026-12-19
 - New preset "Percent of vanilla" (5-200%): everything dries faster or slower, but a bear hide still takes longer than a rabbit pelt.
 - New option: dry in the backpack. Off by default.

@@ -11,7 +11,7 @@ namespace HideDryTimeMod
 {
     public sealed class Core : MelonMod
     {
-        public const string Version = "1.4.0";
+        public const string Version = "1.4.1";
         internal static MelonLogger.Instance Log;
         private static bool _menu;
 
